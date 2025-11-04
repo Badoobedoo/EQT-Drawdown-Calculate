@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Max Drawdown Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        
+        .logo-equity {
+            color: #1e3a8a;
+        }
+        
+        .logo-tech {
+            color: #3b82f6;
+        }
+        
+        .logo-subtitle {
+            font-size: 14px;
+            color: #666;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #5e72e4;
+            font-size: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header-icon {
+            font-size: 40px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .input-icon {
+            font-size: 20px;
+        }
+        
+        .input-group input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #5e72e4;
+            box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.1);
+        }
+        
+        .input-helper {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .warning-box {
+            background: #d1ecf1;
+            border-left: 4px solid #0c5460;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        .warning-box p {
+            color: #0c5460;
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .result-box h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .result-main {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-detail {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .result-detail-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .result-detail-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-card.pink {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.orange {
+            background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+        }
+        
+        .stat-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-card.purple {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .stat-icon {
+            font-size: 40px;
+        }
+        
+        .stat-content h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-content .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .table-section {
+            margin-top: 30px;
+        }
+        
+        .table-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #5e72e4;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .table-title-icon {
+            font-size: 24px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 18px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        td {
+            padding: 18px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fe;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #fafbff;
+        }
+        
+        .money-positive {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .money-negative {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        
+        .recommendations-section {
+            margin-top: 50px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .recommendations-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            color: #5e72e4;
+            font-size: 24px;
+            font-weight: bold;
+            justify-content: center;
+        }
+        
+        .recommendations-icon {
+            font-size: 32px;
+        }
+        
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .recommendation-card {
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .recommendation-card.red {
+            background: #fee;
+            border-left-color: #dc2626;
+        }
+        
+        .recommendation-card.green {
+            background: #d1fae5;
+            border-left-color: #10b981;
+        }
+        
+        .recommendation-card.blue {
+            background: #dbeafe;
+            border-left-color: #3b82f6;
+        }
+        
+        .recommendation-card.purple {
+            background: #f3e8ff;
+            border-left-color: #9333ea;
+        }
+        
+        .recommendation-card.orange {
+            background: #ffedd5;
+            border-left-color: #f97316;
+        }
+        
+        .recommendation-card.pink {
+            background: #fce7f3;
+            border-left-color: #ec4899;
+        }
+        
+        .recommendation-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .recommendation-header h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin: 0;
+            font-weight: bold;
+        }
+        
+        .recommendation-icon {
+            font-size: 24px;
+        }
+        
+        .recommendation-card ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #374151;
+        }
+        
+        .recommendation-card li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .recommendation-card li:last-child {
+            margin-bottom: 0;
+        }
+        
+        .warning-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 5px solid #f59e0b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: start;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .warning-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        
+        .warning-content h3 {
+            font-size: 18px;
+            color: #92400e;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+        }
+        
+        .warning-content p {
+            margin: 0;
+            color: #78350f;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .disclaimer-footer {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .disclaimer-footer p {
+            margin: 8px 0;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .disclaimer-footer p:first-child {
+            margin-top: 0;
+        }
+        
+        .disclaimer-footer p:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-text">
+                <span class="logo-equity">EQUITY </span>
+                <span class="logo-tech">TECH</span>
+            </div>
+            <div class="logo-subtitle">Company Limited</div>
+        </div>
+        
+        <div class="header">
+            <h1>
+                <span class="header-icon">🎯</span>
+                Max Drawdown Calculator
+            </h1>
+            <p class="subtitle">คำนวณ Drawdown สูงสุดที่พอร์ทของคุณจะทนได้</p>
+        </div>
+        
+        <div class="warning-box">
+            <p><strong>💡 วิธีการคำนวณ:</strong> ระบบจะคำนวณหา Drawdown สูงสุดที่พอร์ทจะทนได้ โดยรวม Floating Loss ของทุกออเดอร์ที่เปิดอยู่ จนกว่าจะเกินทุน</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label>
+                    <span class="input-icon">💰</span>
+                    ทุนเริ่มต้น ($)
+                </label>
+                <input type="number" id="initialCapital" value="100000" step="1000">
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <span class="input-icon">✅</span>
+                    ลอทเริ่มต้น
+                </label>
+                <input type="number" id="initialLot" value="0.01" step="0.01">
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <span class="input-icon">📏</span>
+                    ระยะห่าง (จุด)
+                </label>
+                <input type="number" id="distance" value="300" step="50">
+                <div class="input-helper">ระยะห่างระหว่างออเดอร์</div>
+            </div>
+            
+            <div class="input-group">
+                <label>
+                    <span class="input-icon">✖️</span>
+                    ตัวคูณลอท
+                </label>
+                <input type="number" id="multiplier" value="1.5" step="0.1">
+                <div class="input-helper">ตัวอย่าง: 1.5 = เพิ่ม 50%</div>
+            </div>
+        </div>
+        
+        <button class="calculate-btn" onclick="calculate()">
+            <span>🔄</span>
+            คำนวณ Drawdown สูงสุด
+        </button>
+        
+        <div class="result-box" id="resultBox" style="display: none;">
+            <h2>🎯 Drawdown สูงสุดที่ทนได้</h2>
+            <div class="result-main" id="maxDrawdownResult">-</div>
+            <div class="result-details">
+                <div class="result-detail">
+                    <div class="result-detail-label">จำนวนออเดอร์</div>
+                    <div class="result-detail-value" id="orderCount">-</div>
+                </div>
+                <div class="result-detail">
+                    <div class="result-detail-label">Total Floating Loss</div>
+                    <div class="result-detail-value" id="totalFloatingLoss">-</div>
+                </div>
+                <div class="result-detail">
+                    <div class="result-detail-label">เงินคงเหลือ</div>
+                    <div class="result-detail-value" id="remainingBalance">-</div>
+                </div>
+                <div class="result-detail">
+                    <div class="result-detail-label">% ของทุน</div>
+                    <div class="result-detail-value" id="lossPercent">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-section" id="tableSection" style="display: none;">
+            <div class="table-title">
+                <span class="table-title-icon">📋</span>
+                ตารางรายละเอียด Floating Loss ของแต่ละออเดอร์
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ออเดอร์ที่</th>
+                            <th>ราคาลาก (จุด)</th>
+                            <th>ลอท</th>
+                            <th>Floating Loss ($)</th>
+                            <th>สะสม Loss ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="recommendations-section">
+            <div class="recommendations-title">
+                <span class="recommendations-icon">💡</span>
+                คำแนะนำ
+            </div>
+            
+            <div class="recommendations-grid">
+                <div class="recommendation-card green">
+                    <div class="recommendation-header">
+                        <span class="recommendation-icon">✅</span>
+                        <h3>แนวทางปฏิบัติดี</h3>
+                    </div>
+                    <ul>
+                        <li>ทดสอบและคำนวณค่าต่างๆที่จะใช้ให้เข้าใจจากในตารางก่อนเทรดจริง</li>
+                        <li>หลีกเลี่ยงช่วง <strong>NFP, FOMC, CPI</strong> และข่าว Fed ที่มีความผันผวนรุนแรง</li>
+                        <li>กรณีเทรดทองคำที่มีความผันผวนรุนแรงให้ปรับค่าที่เหมาะสมกับตลาดในช่วงนั้นๆ</li>
+                        <li>ใช้ <strong>VPS</strong> เพื่อให้ระบบทำงาน 24/7</li>
+                    </ul>
+                </div>
+                
+                <div class="recommendation-card blue">
+                    <div class="recommendation-header">
+                        <span class="recommendation-icon">💰</span>
+                        <h3>การบริหารเงินทุน</h3>
+                    </div>
+                    <ul>
+                        <li>แบ่งทุนเป็น <strong>3-5 ส่วน</strong> เพื่อลดความเสี่ยงของทุน</li>
+                        <li>เริ่มต้นด้วย <strong>Lot ขนาดเล็ก</strong> และทดลองระบบ</li>
+                        <li>ถอนกำไรออกเป็นเงินเผื่อให้ได้ <strong>20-30%</strong></li>
+                        <li>เก็บ <strong>Emergency Fund</strong> สำหรับเติมทุนฉุกเฉิน</li>
+                    </ul>
+                </div>
+                
+                <div class="recommendation-card purple">
+                    <div class="recommendation-header">
+                        <span class="recommendation-icon">🧠</span>
+                        <h3>จิตวิทยาการเทรด</h3>
+                    </div>
+                    <ul>
+                        <li>อย่าใส่ <strong>อารมณ์</strong> เข้ามาควบคุมการตัดสินใจ</li>
+                        <li>ยอมรับ <strong>ความสูญเสีย</strong> เป็นส่วนหนึ่งของการเทรด</li>
+                        <li>ไม่ <strong>เพิ่มทุน</strong> หลังจากขาดทุนติดต่อกัน</li>
+                        <li>หยุดเทรดเมื่อรู้สึก <strong>เครียด</strong> หรือไม่พร้อม</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="warning-banner">
+                <div class="warning-icon">⚡</div>
+                <div class="warning-content">
+                    <h3>สิ่งสำคัญที่ต้องจำ</h3>
+                    <p><strong>ไม่มีระบบเทรดใดที่ประกันกำไร 100%</strong> - ระบบ EQT เป็นเพียงเครื่องมือช่วยป้องกันความเสี่ยงในการบริหารความเสี่ยง ความสำเร็จขึ้นอยู่กับ <strong>การจัดการเงินทุน, จิตวิทยา, และ ความมีวินัย</strong> ของผู้ใช้งานเป็นหลัก</p>
+                </div>
+            </div>
+            
+            <div class="disclaimer-footer">
+                <p>⚠️ <strong>คำเตือน:</strong> การเทรด Forex/CFD มีความเสี่ยงสูง ควรศึกษาให้มั่นใจก่อนตัดสินใจลงทุนจริง</p>
+                <p>💡 เครื่องมือนี้ช่วยคำนวณความทนทานของระบบเท่านั้น</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateMaxDrawdown(capital, initialLot, distance, multiplier) {
+            const pointValue = 1; // $1 per point for gold
+            let maxDrawdown = 0;
+            let step = distance; // เพิ่มทีละระยะห่าง
+            
+            // ค่อยๆ เพิ่ม drawdown ทีละ step จนกว่าจะเกินทุน
+            for (let testDrawdown = distance; testDrawdown <= 100000; testDrawdown += step) {
+                let currentLot = initialLot;
+                let totalFloatingLoss = 0;
+                let orderCount = 0;
+                
+                // คำนวณ floating loss ของทุกออเดอร์ที่จะเปิดอยู่
+                while (true) {
+                    orderCount++;
+                    
+                    // คำนวณระยะที่ออเดอร์นี้ถูกลาก
+                    const currentDrawdown = testDrawdown - (distance * (orderCount - 1));
+                    
+                    // ถ้าระยะลากติดลบหรือเป็น 0 แสดงว่าออเดอร์นี้ยังไม่ถูกเปิด
+                    if (currentDrawdown <= 0) {
+                        break;
+                    }
+                    
+                    // คำนวณ floating loss ของออเดอร์นี้
+                    const orderLoss = currentDrawdown * currentLot * pointValue;
+                    totalFloatingLoss += orderLoss;
+                    
+                    // เตรียม lot สำหรับออเดอร์ถัดไป
+                    currentLot *= multiplier;
+                    
+                    // ป้องกันไม่ให้วนซ้ำเกิน 100 ออเดอร์
+                    if (orderCount >= 100) break;
+                }
+                
+                // ถ้า total floating loss ยังไม่เกินทุน แสดงว่ายังทนได้
+                if (totalFloatingLoss <= capital) {
+                    maxDrawdown = testDrawdown;
+                } else {
+                    // ถ้าเกินทุนแล้ว หยุดการค้นหา
+                    break;
+                }
+            }
+            
+            return maxDrawdown;
+        }
+        
+        function calculate() {
+            const initialCapital = parseFloat(document.getElementById('initialCapital').value);
+            const initialLot = parseFloat(document.getElementById('initialLot').value);
+            const distance = parseFloat(document.getElementById('distance').value);
+            const multiplier = parseFloat(document.getElementById('multiplier').value);
+            
+            const pointValue = 1;
+            
+            // หา max drawdown
+            const maxDrawdown = calculateMaxDrawdown(initialCapital, initialLot, distance, multiplier);
+            
+            // คำนวณรายละเอียดที่ max drawdown
+            let currentLot = initialLot;
+            let totalFloatingLoss = 0;
+            let orders = [];
+            let orderCount = 0;
+            
+            while (true) {
+                orderCount++;
+                
+                const currentDrawdown = maxDrawdown - (distance * (orderCount - 1));
+                
+                if (currentDrawdown <= 0) {
+                    break;
+                }
+                
+                const orderLoss = currentDrawdown * currentLot * pointValue;
+                totalFloatingLoss += orderLoss;
+                
+                orders.push({
+                    order: orderCount,
+                    drawdown: currentDrawdown,
+                    lot: currentLot.toFixed(2),
+                    floatingLoss: orderLoss.toFixed(2),
+                    cumulativeLoss: totalFloatingLoss.toFixed(2)
+                });
+                
+                currentLot *= multiplier;
+                
+                if (orderCount >= 100) break;
+            }
+            
+            const remainingBalance = initialCapital - totalFloatingLoss;
+            const lossPercent = ((totalFloatingLoss / initialCapital) * 100).toFixed(2);
+            
+            // แสดงผลลัพธ์
+            document.getElementById('resultBox').style.display = 'block';
+            document.getElementById('maxDrawdownResult').textContent = `${numberWithCommas(maxDrawdown)} จุด`;
+            document.getElementById('orderCount').textContent = `${orderCount} ออเดอร์`;
+            document.getElementById('totalFloatingLoss').textContent = `$${numberWithCommas(totalFloatingLoss.toFixed(2))}`;
+            document.getElementById('remainingBalance').textContent = `$${numberWithCommas(remainingBalance.toFixed(2))}`;
+            document.getElementById('lossPercent').textContent = `${lossPercent}%`;
+            
+            // แสดงตาราง
+            document.getElementById('tableSection').style.display = 'block';
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${order.order}</td>
+                    <td>${numberWithCommas(order.drawdown)}</td>
+                    <td>${order.lot}</td>
+                    <td class="money-negative">-$${numberWithCommas(order.floatingLoss)}</td>
+                    <td class="money-negative">-$${numberWithCommas(order.cumulativeLoss)}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function numberWithCommas(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // คำนวณครั้งแรกเมื่อโหลดหน้า
+        calculate();
+    </script>
+</body>
+</html>
